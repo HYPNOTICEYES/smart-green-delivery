@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart &amp; Green Delivery Calculator</title>
+  <style>
+    :root {
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --surface-alt: #f8fbf9;
+      --text: #16241c;
+      --muted: #5a6d62;
+      --border: #d9e5dd;
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --primary-soft: #dcfce7;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+      --shadow: 0 10px 30px rgba(22, 36, 28, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: linear-gradient(160deg, #eef6f0 0%, #f8faf9 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 26px 28px 20px;
+      background: linear-gradient(135deg, #14532d 0%, #15803d 100%);
+      color: #ffffff;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .content {
+      padding: 26px 28px 28px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+    }
+
+    .checkbox-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      cursor: pointer;
+    }
+
+    .checkbox-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .checkbox-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--primary);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:active {
+      transform: translateY(1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .alert-error {
+      display: none;
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .alert-error.visible {
+      display: block;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .alert-message {
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid #bbf7d0;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .result-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #166534;
+    }
+
+    .rules-note {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .header,
+      .content {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="header-badge">Smart &amp; Green Logistics</div>
+      <h1>Smart &amp; Green Delivery Calculator</h1>
+      <p>คำนวณค่าธรรมเนียมการจัดส่งสุทธิและปริมาณคาร์บอนฟุตพริ้นท์</p>
+    </header>
+
+    <section class="content">
+      <form id="calculator-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="weight">น้ำหนักสินค้า (kg)</label>
+            <input id="weight" name="weight" type="number" step="any" placeholder="เช่น 2.5" value="2.5" />
+            <span class="hint">มากกว่า 0 kg (ปัดขึ้นเป็นจำนวนเต็มกิโลกรัม)</span>
+          </div>
+
+          <div class="field">
+            <label for="distance">ระยะทางจัดส่ง (km)</label>
+            <input id="distance" name="distance" type="number" step="any" placeholder="เช่น 12" value="12" />
+            <span class="hint">มากกว่า 0 km (เกิน 50 km คิดเพิ่ม 2.5 บาท/km)</span>
+          </div>
+
+          <div class="field full">
+            <label for="vehicle_type">ประเภทพาหนะ (Vehicle Type)</label>
+            <select id="vehicle_type" name="vehicle_type">
+              <option value="EV_BIKE">EV_BIKE — รถจักรยานยนต์ไฟฟ้า (สูงสุด 15 kg / 30 km, ส่วนลด 10%)</option>
+              <option value="STANDARD_VAN">STANDARD_VAN — รถตู้มาตรฐาน (สูงสุด 500 kg, ไม่จำกัดระยะทาง)</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label class="checkbox-card" for="is_peak_hour">
+              <input id="is_peak_hour" name="is_peak_hour" type="checkbox" />
+              <div>
+                <div class="checkbox-title">ช่วงเวลาเร่งด่วน (Peak Hour)</div>
+                <div class="checkbox-desc">คิดค่าบริการเพิ่ม 1.25 เท่าของค่าจัดส่งพื้นฐาน ก่อนหักส่วนลด Eco-Discount</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button id="submit-btn" class="submit-btn" type="submit">คำนวณค่าจัดส่ง</button>
+      </form>
+
+      <div id="error-box" class="alert-error" role="alert" aria-live="polite">
+        <div id="error-title" class="alert-title"></div>
+        <div id="error-message" class="alert-message"></div>
+      </div>
+
+      <div id="result-box" class="result-box" aria-live="polite">
+        <div class="result-heading">ผลการคำนวณ</div>
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-label">ค่าจัดส่งสุทธิ (Shipping Cost)</div>
+            <div class="metric-value">
+              <span id="shipping-cost">0.00</span>
+              <span class="metric-unit">บาท</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">คาร์บอนฟุตพริ้นท์ (Carbon Footprint)</div>
+            <div class="metric-value">
+              <span id="carbon-footprint">0.000</span>
+              <span class="metric-unit">kgCO2e</span>
+            </div>
+          </div>
+        </div>
+        <div id="result-badges" class="badges"></div>
+      </div>
+
+      <div class="rules-note">
+        <strong>เงื่อนไข:</strong> ค่าส่งเริ่มต้น 40 บาท (ไม่เกิน 1 kg) + 15 บาท/kg ถัดไป •
+        EV_BIKE ปล่อยคาร์บอน 0.015 kgCO2e/km และรับส่วนลด 10% •
+        STANDARD_VAN ปล่อยคาร์บอน 0.180 kgCO2e/km
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("calculator-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const errorBox = document.getElementById("error-box");
+    const errorTitle = document.getElementById("error-title");
+    const errorMessage = document.getElementById("error-message");
+    const resultBox = document.getElementById("result-box");
+    const shippingCostEl = document.getElementById("shipping-cost");
+    const carbonFootprintEl = document.getElementById("carbon-footprint");
+    const resultBadgesEl = document.getElementById("result-badges");
+
+    function parseNumericField(rawValue) {
+      const trimmed = rawValue.trim();
+      if (trimmed === "") {
+        return null;
+      }
+      const parsed = Number(trimmed);
+      if (Number.isNaN(parsed) || !Number.isFinite(parsed)) {
+        return trimmed;
+      }
+      return parsed;
+    }
+
+    function showError(title, message) {
+      resultBox.classList.remove("visible");
+      errorTitle.textContent = title;
+      errorMessage.textContent = message;
+      errorBox.classList.add("visible");
+    }
+
+    function showResult(data) {
+      errorBox.classList.remove("visible");
+      shippingCostEl.textContent = Number(data.shipping_cost).toFixed(2);
+      carbonFootprintEl.textContent = Number(data.carbon_footprint).toFixed(3);
+
+      const badges = [];
+      badges.push(`พาหนะ: ${data.vehicle_type}`);
+      if (data.vehicle_type === "EV_BIKE") {
+        badges.push("Eco-Discount 10%");
+      }
+      if (data.is_peak_hour) {
+        badges.push("Peak Hour x1.25");
+      }
+
+      resultBadgesEl.innerHTML = "";
+      badges.forEach((label) => {
+        const span = document.createElement("span");
+        span.className = "badge";
+        span.textContent = label;
+        resultBadgesEl.appendChild(span);
+      });
+
+      resultBox.classList.add("visible");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submitBtn.disabled = true;
+
+      const payload = {
+        weight: parseNumericField(document.getElementById("weight").value),
+        distance: parseNumericField(document.getElementById("distance").value),
+        vehicle_type: document.getElementById("vehicle_type").value,
+        is_peak_hour: document.getElementById("is_peak_hour").checked,
+      };
+
+      try {
+        const response = await fetch("/api/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          showError(
+            data.error || "CalculationError",
+            data.message || "ไม่สามารถคำนวณได้ กรุณาตรวจสอบข้อมูลที่กรอก"
+          );
+          return;
+        }
+
+        showResult(data);
+      } catch (err) {
+        showError("NetworkError", "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
